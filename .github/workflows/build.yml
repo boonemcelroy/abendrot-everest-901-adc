@@ -1,0 +1,37 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: macOS, flags: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"' }
+          - { os: windows-latest, name: Windows, flags: '' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.flags }}
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Measure
+        shell: bash
+        run: |
+          python3 -m pip install --break-system-packages numpy || python -m pip install numpy
+          BENCH=$(find build -type f \( -name fuji_bench -o -name fuji_bench.exe \) | head -1)
+          (python3 Tests/measure.py "$BENCH" || python Tests/measure.py "$BENCH")
+      - name: Package
+        shell: bash
+        run: |
+          mkdir out
+          cd build/Fuji_artefacts/Release
+          tar -cf "$GITHUB_WORKSPACE/out/Fuji-${{ matrix.name }}.tar" *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fuji-${{ matrix.name }}
+          path: out/
