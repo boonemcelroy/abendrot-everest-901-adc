@@ -39,7 +39,7 @@ juce_add_plugin(Fuji
 juce_add_binary_data(FujiAssets
     HEADER_NAME FujiAssets.h
     NAMESPACE FujiAssets
-    SOURCES Assets/BarlowCondensed-Medium.ttf Assets/BarlowCondensed-SemiBold.ttf)
+    SOURCES Assets/FujiSerif-Regular.ttf Assets/FujiSerif-Bold.ttf)
 
 target_sources(Fuji PRIVATE
     Source/PluginProcessor.cpp

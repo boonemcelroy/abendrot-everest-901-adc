@@ -65,22 +65,19 @@ private:
 };
 
 //==============================================================================
-// Level lamps that climb both slopes of the mountain: left channel on the left,
-// right channel on the right. The summit lamp warns when a word clips.
-class SlopeMeter final : public juce::Component,
+// Two rows of level lamps, -48 to 0 dBFS, with peak hold and a count of clipped words.
+class LevelLamps final : public juce::Component,
                          private juce::Timer
 {
 public:
-    explicit SlopeMeter (FujiProcessor&);
+    LevelLamps (FujiProcessor&, FujiLook&);
     void paint (juce::Graphics&) override;
     void clear();
 
     juce::String peakText() const;
     juce::uint32 overCount() const { return overSince; }
 
-    // Mountain outline in this component's coordinates.
-    juce::Path outline() const;
-    juce::Point<float> slopePoint (float height, bool rightSide) const;   // 0 = foot, 1 = summit
+    bool isOver() const { return overLamp > 0; }
 
     std::function<void()> onUpdate;
 
@@ -91,6 +88,7 @@ private:
     static constexpr float floorDb = -48.0f;
 
     FujiProcessor& processor;
+    FujiLook& look;
     std::array<float, 2> level { -100.0f, -100.0f }, maximum { -100.0f, -100.0f };
     juce::uint32 seenOvers = 0, overSince = 0;
     int overLamp = 0;
@@ -119,22 +117,25 @@ private:
     void timerCallback() override;
     void paintCanvas (juce::Graphics&);
     void renderFace();
+    static void drawEmblem (juce::Graphics&, juce::Point<float> foot);
+    juce::Rectangle<int> overLampArea() const;
     void setupKnob (juce::Slider&, const juce::String& suffix);
 
-    static constexpr int baseWidth = 980, baseHeight = 352, faceHeight = 262;
+    static constexpr int baseWidth = 1200, baseHeight = 428, faceHeight = 340;
 
     FujiProcessor& processor;
     FujiLook look;
     Canvas canvas { *this };
     juce::Image face;
-    SlopeMeter meter;
+    LevelLamps meter;
     LeverSwitch clockLever, sensitivityLever;
     RateSelector rateSelector;
-    juce::ToggleButton followButton { "Follow session" }, noiseButton { "Noise floor" }, bypassButton { "Bypass" };
+    juce::ToggleButton followButton { "Follow session" }, noiseButton { "Noise" }, bypassButton { "Bypass" };
     juce::Slider lineUpKnob, depthKnob;
     juce::Label readout;
     juce::TooltipWindow tooltips { this, 600 };
     int shownRate = -1;
+    bool overShown = false;
 
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;

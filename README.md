@@ -36,9 +36,9 @@ Word clock outputs, AES/EBU and the power supply have no equivalent inside a DAW
   +18 sensitivity, gain is unity.
 - **Depth**: 1x is the calibrated model, which is close to transparent by design. Up to 100x
   exaggerates distortion, clock error, level error and crosstalk. The hardware has no such control.
-- **Mountain lamps**: level at the converter, -48 to 0 dBFS, left channel on the left slope and
-  right on the right. The summit lamp lights when a word clips. Click the peak reading to clear it.
-- **Noise floor**: turns modelled noise off. Dither stays on.
+- **L and R lamps**: level at the converter, -48 to 0 dBFS. The Over lamp lights when a word clips.
+  Click the peak reading to clear it.
+- **Noise**: turns modelled noise off. Dither stays on.
 
 ## Build
 
@@ -66,4 +66,4 @@ Configure with `-DFUJI_HOST_TEST=ON` to also build a test that loads the VST3 as
 ## Licences
 
 JUCE is used under its own licence (AGPLv3 or commercial): check it before distributing builds.
-Barlow Condensed is under the SIL Open Font License, in `Assets/OFL.txt`.
+The lettering is an instance of Libre Baskerville, renamed Fuji Serif, under the SIL Open Font License, in `Assets/OFL.txt`.

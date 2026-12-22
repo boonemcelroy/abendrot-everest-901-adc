@@ -3,40 +3,38 @@
 
 namespace colours
 {
-    const juce::Colour indigo   { 0xff2b4079 };
-    const juce::Colour indigoLo { 0xff1c2b57 };
-    const juce::Colour tray     { 0xff131c38 };
-    const juce::Colour recess   { 0xff0c1226 };
-    const juce::Colour metal    { 0xffc3c8d1 };
-    const juce::Colour metalLo  { 0xff8a92a1 };
-    const juce::Colour ink      { 0xff1a2445 };
-    const juce::Colour text     { 0xffeaf0fb };
-    const juce::Colour quiet    { 0xffa9b7d8 };
-    const juce::Colour ice      { 0xffbfeaff };
-    const juce::Colour dawn     { 0xffff7d6b };
+    const juce::Colour room     { 0xff222428 };
+    const juce::Colour panel    { 0xff24262a };
+    const juce::Colour panelLow { 0xff17181b };
+    const juce::Colour edge     { 0xff30333a };
+    const juce::Colour recess   { 0xff070708 };
+    const juce::Colour text     { 0xffeeedea };
+    const juce::Colour quiet    { 0xffa3a4a8 };
+    const juce::Colour lamp     { 0xffff3a30 };
+    const juce::Colour red      { 0xffb93a30 };
 }
 
 //==============================================================================
 FujiLook::FujiLook()
 {
-    medium = juce::Typeface::createSystemTypefaceFor (FujiAssets::BarlowCondensedMedium_ttf,
-                                                      FujiAssets::BarlowCondensedMedium_ttfSize);
-    semiBold = juce::Typeface::createSystemTypefaceFor (FujiAssets::BarlowCondensedSemiBold_ttf,
-                                                        FujiAssets::BarlowCondensedSemiBold_ttfSize);
+    medium = juce::Typeface::createSystemTypefaceFor (FujiAssets::FujiSerifRegular_ttf,
+                                                      FujiAssets::FujiSerifRegular_ttfSize);
+    semiBold = juce::Typeface::createSystemTypefaceFor (FujiAssets::FujiSerifBold_ttf,
+                                                        FujiAssets::FujiSerifBold_ttfSize);
 
     setColour (juce::Slider::textBoxTextColourId, colours::text);
     setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-    setColour (juce::Slider::textBoxHighlightColourId, colours::ice.withAlpha (0.4f));
-    setColour (juce::TextEditor::focusedOutlineColourId, colours::ice);
+    setColour (juce::Slider::textBoxHighlightColourId, colours::lamp.withAlpha (0.4f));
+    setColour (juce::TextEditor::focusedOutlineColourId, colours::lamp);
     setColour (juce::Label::textColourId, colours::text);
     setColour (juce::TooltipWindow::backgroundColourId, colours::recess);
     setColour (juce::TooltipWindow::textColourId, colours::text);
-    setColour (juce::TooltipWindow::outlineColourId, colours::indigo);
+    setColour (juce::TooltipWindow::outlineColourId, colours::panel);
 }
 
 juce::Font FujiLook::text (float h) const   { return juce::Font (juce::FontOptions (medium).withHeight (h)); }
 juce::Font FujiLook::strong (float h) const { return juce::Font (juce::FontOptions (semiBold).withHeight (h)); }
-juce::Font FujiLook::getLabelFont (juce::Label&) { return strong (17.0f); }
+juce::Font FujiLook::getLabelFont (juce::Label&) { return text (14.0f); }
 
 void FujiLook::drawLamp (juce::Graphics& g, juce::Point<float> c, float r, juce::Colour colour, float brightness)
 {
@@ -71,19 +69,19 @@ void FujiLook::drawKnob (juce::Graphics& g, juce::Point<float> c, float r, float
         if (i == 0) skirt.startNewSubPath (p); else skirt.lineTo (p);
     }
     skirt.closeSubPath();
-    g.setGradientFill ({ colours::metal, c.translated (0.0f, -r), colours::metalLo.darker (0.5f), c.translated (0.0f, r), false });
+    g.setGradientFill ({ juce::Colour (0xff4a4c52), c.translated (0.0f, -r), juce::Colour (0xff0c0c0e), c.translated (0.0f, r), false });
     g.fillPath (skirt);
 
     // Turned cap
-    g.setGradientFill ({ juce::Colours::white.interpolatedWith (colours::metal, lit ? 0.35f : 0.6f), c.translated (-r * 0.4f, -r * 0.7f),
-                         colours::metalLo, c.translated (r * 0.4f, r * 0.8f), false });
+    g.setGradientFill ({ juce::Colour (lit ? 0xff595c63 : 0xff484a50), c.translated (-r * 0.4f, -r * 0.7f),
+                         juce::Colour (0xff17181a), c.translated (r * 0.4f, r * 0.8f), false });
     g.fillEllipse (disc (r * 0.8f));
-    g.setColour (colours::ink.withAlpha (0.25f));
+    g.setColour (juce::Colours::white.withAlpha (0.16f));
     g.drawEllipse (disc (r * 0.8f), 0.8f);
 
     juce::Path pointer;
-    pointer.addRoundedRectangle (-r * 0.05f - 0.6f, -r * 0.76f, r * 0.1f + 1.2f, r * 0.42f, 1.0f);
-    g.setColour (colours::ink);
+    pointer.addRoundedRectangle (-r * 0.04f - 0.6f, -r * 0.76f, r * 0.08f + 1.2f, r * 0.42f, 1.0f);
+    g.setColour (colours::text);
     g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (c));
 }
 
@@ -99,9 +97,9 @@ void FujiLook::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, 
     track.addCentredArc (c.x, c.y, r, r, 0.0f, startAngle, endAngle, true);
     value.addCentredArc (c.x, c.y, r, r, 0.0f, startAngle, angle, true);
     const juce::PathStrokeType stroke (2.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
-    g.setColour (colours::indigo);
+    g.setColour (colours::recess);
     g.strokePath (track, stroke);
-    g.setColour (colours::ice);
+    g.setColour (colours::lamp);
     g.strokePath (value, stroke);
     drawKnob (g, c, r - 5.0f, angle, s.isMouseOverOrDragging() || s.hasKeyboardFocus (true));
 }
@@ -110,14 +108,14 @@ void FujiLook::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool 
 {
     auto r = b.getLocalBounds().toFloat();
     const auto lamp = r.removeFromLeft (26.0f).getCentre();
-    drawLamp (g, lamp, 3.9f, colours::ice, b.getToggleState() ? 1.0f : 0.0f);
-    g.setFont (text (17.0f));
+    drawLamp (g, lamp, 3.9f, colours::lamp, b.getToggleState() ? 1.0f : 0.0f);
+    g.setFont (text (13.0f));
     g.setColour (over ? juce::Colours::white : colours::text);
     const auto words = r;
     g.drawText (b.getButtonText(), words, juce::Justification::centredLeft, false);
     if (b.hasKeyboardFocus (true))
     {
-        g.setColour (colours::ice);
+        g.setColour (colours::lamp);
         g.drawRoundedRectangle (b.getLocalBounds().toFloat().reduced (1.0f), 4.0f, 1.2f);
     }
 }
@@ -188,8 +186,10 @@ void LeverSwitch::paint (juce::Graphics& g)
     const auto plate = juce::Rectangle<float> (34.0f, (float) getHeight() - 22.0f).withCentre ({ x, middle });
     g.setColour (juce::Colours::black.withAlpha (0.3f));
     g.fillRoundedRectangle (plate.translated (0.0f, 2.0f), 17.0f);
-    g.setGradientFill ({ colours::metal, plate.getTopLeft(), colours::metalLo, plate.getBottomLeft(), false });
+    g.setGradientFill ({ juce::Colour (0xff3b3d43), plate.getTopLeft(), juce::Colour (0xff1b1c1f), plate.getBottomLeft(), false });
     g.fillRoundedRectangle (plate, 17.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.drawRoundedRectangle (plate.reduced (0.5f), 16.5f, 1.0f);
     g.setColour (colours::recess);
     g.fillRoundedRectangle (plate.withSizeKeepingCentre (9.0f, plate.getHeight() - 26.0f), 4.5f);
 
@@ -197,25 +197,25 @@ void LeverSwitch::paint (juce::Graphics& g)
     const juce::Point<float> tip (x, stopY (index)), pivot (x, middle);
     juce::Path bat;
     bat.addLineSegment ({ pivot, tip }, 9.0f);
-    g.setColour (colours::metalLo.darker (0.45f));
+    g.setColour (juce::Colour (0xff2c2d31));
     g.fillPath (bat);
     g.fillEllipse (juce::Rectangle<float> (12.0f, 12.0f).withCentre (pivot));
     g.setColour (juce::Colours::black.withAlpha (0.35f));
     g.fillEllipse (juce::Rectangle<float> (23.0f, 23.0f).withCentre (tip.translated (0.0f, 3.0f)));
-    g.setGradientFill ({ juce::Colours::white, tip.translated (-4.0f, -7.0f), colours::metalLo.darker (0.2f), tip.translated (6.0f, 11.0f), true });
+    g.setGradientFill ({ juce::Colour (0xffb9bbc0), tip.translated (-4.0f, -7.0f), juce::Colour (0xff1d1e21), tip.translated (6.0f, 11.0f), true });
     g.fillEllipse (juce::Rectangle<float> (21.0f, 21.0f).withCentre (tip));
 
     if (hasKeyboardFocus (true))
     {
-        g.setColour (colours::ice);
+        g.setColour (colours::lamp);
         g.drawRoundedRectangle (plate.expanded (2.5f), 19.0f, 1.3f);
     }
 
     for (int i = 0; i < labels.size(); ++i)
     {
         const bool on = i == index;
-        FujiLook::drawLamp (g, { x + 30.0f, stopY (i) }, 3.2f, colours::ice, on ? 1.0f : 0.0f);
-        g.setFont (on ? look.strong (17.0f) : look.text (17.0f));
+        FujiLook::drawLamp (g, { x + 30.0f, stopY (i) }, 3.2f, colours::lamp, on ? 1.0f : 0.0f);
+        g.setFont (on ? look.strong (13.5f) : look.text (13.5f));
         g.setColour (on ? colours::text : colours::quiet);
         g.drawText (labels[i], juce::Rectangle<float> (x + 41.0f, stopY (i) - 11.0f, (float) getWidth() - x - 41.0f, 22.0f),
                     juce::Justification::centredLeft, false);
@@ -248,9 +248,9 @@ void RateSelector::paint (juce::Graphics& g)
     for (int i = 0; i < 6; ++i)
     {
         const bool on = i == current;
-        FujiLook::drawLamp (g, c.getPointOnCircumference (53.0f, angleOf (i)), 3.2f, colours::ice, on ? 1.0f : 0.0f);
+        FujiLook::drawLamp (g, c.getPointOnCircumference (53.0f, angleOf (i)), 3.2f, colours::lamp, on ? 1.0f : 0.0f);
         const auto p = c.getPointOnCircumference (76.0f, 73.0f, angleOf (i));
-        g.setFont (on ? look.strong (17.0f) : look.text (17.0f));
+        g.setFont (on ? look.strong (13.5f) : look.text (13.5f));
         g.setColour (on ? colours::text : colours::quiet);
         g.drawText (names[i], juce::Rectangle<float> (46.0f, 20.0f).withCentre (p), juce::Justification::centred, false);
     }
@@ -258,33 +258,14 @@ void RateSelector::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-SlopeMeter::SlopeMeter (FujiProcessor& p) : processor (p)
+LevelLamps::LevelLamps (FujiProcessor& p, FujiLook& l) : processor (p), look (l)
 {
     seenOvers = processor.model.overs.load();
     setInterceptsMouseClicks (false, false);
     startTimerHz (30);
 }
 
-juce::Point<float> SlopeMeter::slopePoint (float height, bool rightSide) const
-{
-    const float w = (float) getWidth(), h = (float) getHeight();
-    const float top = 26.0f, foot = h - 4.0f, flat = 15.0f;           // half width of the summit
-    const float along = std::pow (height, 0.58f);                     // concave slopes
-    const float reach = juce::jmap (along, w * 0.5f - 6.0f, flat);
-    return { w * 0.5f + (rightSide ? reach : -reach), juce::jmap (height, foot, top) };
-}
-
-juce::Path SlopeMeter::outline() const
-{
-    juce::Path p;
-    p.startNewSubPath (slopePoint (0.0f, false));
-    for (int i = 1; i <= 60; ++i) p.lineTo (slopePoint ((float) i / 60.0f, false));
-    for (int i = 60; i >= 0; --i) p.lineTo (slopePoint ((float) i / 60.0f, true));
-    p.closeSubPath();
-    return p;
-}
-
-void SlopeMeter::timerCallback()
+void LevelLamps::timerCallback()
 {
     for (size_t c = 0; c < 2; ++c)
     {
@@ -299,37 +280,40 @@ void SlopeMeter::timerCallback()
     if (onUpdate) onUpdate();
 }
 
-void SlopeMeter::clear()
+void LevelLamps::clear()
 {
     maximum.fill (-100.0f);
     overSince = 0;
     overLamp = 0;
 }
 
-juce::String SlopeMeter::peakText() const
+juce::String LevelLamps::peakText() const
 {
     const auto one = [] (float db) { return db <= -99.0f ? juce::String ("--") : juce::String (db, 1); };
     return "L " + one (maximum[0]) + "   R " + one (maximum[1]) + " dBFS";
 }
 
-void SlopeMeter::paint (juce::Graphics& g)
+void LevelLamps::paint (juce::Graphics& g)
 {
     const float step = -floorDb / (float) lampsPerSide;
+    g.setFont (look.text (13.0f));
     for (int side = 0; side < 2; ++side)
+    {
+        const float y = (float) getHeight() * (side == 0 ? 0.28f : 0.72f);
+        g.setColour (colours::quiet);
+        g.drawText (side == 0 ? "L" : "R", juce::Rectangle<float> (0.0f, y - 9.0f, 14.0f, 18.0f), juce::Justification::centredLeft, false);
         for (int i = 0; i < lampsPerSide; ++i)
         {
-            const float threshold = floorDb + step * (float) i;
-            const auto p = slopePoint (((float) i + 0.4f) / (float) lampsPerSide, side == 1).translated (side == 1 ? 6.0f : -6.0f, -7.0f);
-            const float lit = juce::jlimit (0.0f, 1.0f, (level[(size_t) side] - threshold) / step);
-            FujiLook::drawLamp (g, p, 2.7f, colours::ice, lit);
+            const float lit = juce::jlimit (0.0f, 1.0f, (level[(size_t) side] - (floorDb + step * (float) i)) / step);
+            FujiLook::drawLamp (g, { 25.0f + 13.0f * (float) i, y }, 2.6f, colours::lamp, lit);
         }
-    FujiLook::drawLamp (g, { (float) getWidth() * 0.5f, 13.0f }, 5.0f, colours::dawn, overLamp > 0 ? 1.0f : 0.0f);
+    }
 }
 
 //==============================================================================
 FujiEditor::FujiEditor (FujiProcessor& p)
     : AudioProcessorEditor (p), processor (p),
-      meter (p),
+      meter (p, look),
       clockLever (*p.state.getParameter (ids::clock), { "Internal", "10 MHz ext" }, look),
       sensitivityLever (*p.state.getParameter (ids::sensitivity), { "+16 dBu", "+18 dBu", "+20 dBu" }, look),
       rateSelector (look)
@@ -377,8 +361,13 @@ FujiEditor::FujiEditor (FujiProcessor& p)
     meter.onUpdate = [this]
     {
         const auto n = meter.overCount();
-        readout.setText (meter.peakText() + (n > 0 ? "   Over: " + juce::String (n) : juce::String()), juce::dontSendNotification);
-        readout.setColour (juce::Label::textColourId, n > 0 ? colours::dawn : colours::text);
+        readout.setText (meter.peakText() + (n > 0 ? "   Over " + juce::String (n) : juce::String()), juce::dontSendNotification);
+        readout.setColour (juce::Label::textColourId, n > 0 ? colours::lamp : colours::text);
+        if (meter.isOver() != overShown)
+        {
+            overShown = meter.isOver();
+            canvas.repaint (overLampArea());
+        }
     };
 
     timerCallback();
@@ -411,30 +400,65 @@ void FujiEditor::timerCallback()
 void FujiEditor::setupKnob (juce::Slider& s, const juce::String& suffix)
 {
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-    s.setTextBoxStyle (juce::Slider::TextBoxRight, false, 72, 24);
+    s.setTextBoxStyle (juce::Slider::TextBoxRight, false, 76, 24);
     s.setTextValueSuffix (suffix);
 }
 
-void FujiEditor::paint (juce::Graphics& g) { g.fillAll (colours::tray); }
+void FujiEditor::paint (juce::Graphics& g) { g.fillAll (colours::room); }
 
 void FujiEditor::resized()
 {
     canvas.setBounds (0, 0, baseWidth, baseHeight);
     canvas.setTransform (juce::AffineTransform::scale ((float) getWidth() / (float) baseWidth));
 
-    clockLever.setBounds (58, 64, 140, 150);
-    sensitivityLever.setBounds (196, 64, 130, 150);
-    meter.setBounds (300, 32, 380, 206);
-    rateSelector.setBounds (722, 56, 200, 180);
+    clockLever.setBounds (136, 144, 156, 150);
+    sensitivityLever.setBounds (306, 144, 140, 150);
+    rateSelector.setBounds (858, 132, 210, 180);
 
-    readout.setBounds (24, 290, 220, 32);
-    lineUpKnob.setBounds (322, 280, 124, 52);
-    depthKnob.setBounds (500, 280, 124, 52);
-    followButton.setBounds (640, 293, 124, 26);
-    noiseButton.setBounds (770, 293, 106, 26);
-    bypassButton.setBounds (882, 293, 84, 26);
+    meter.setBounds (36, 366, 240, 40);
+    readout.setBounds (282, 370, 236, 32);
+    lineUpKnob.setBounds (584, 360, 128, 52);
+    depthKnob.setBounds (770, 360, 128, 52);
+    followButton.setBounds (914, 373, 128, 26);
+    noiseButton.setBounds (1042, 373, 72, 26);
+    bypassButton.setBounds (1108, 373, 84, 26);
 
     renderFace();
+}
+
+juce::Rectangle<int> FujiEditor::overLampArea() const { return { baseWidth / 2 - 16, 266, 32, 32 }; }
+
+// Snow-capped Mount Fuji in red above two lines of water.
+void FujiEditor::drawEmblem (juce::Graphics& g, juce::Point<float> foot)
+{
+    const auto slope = [foot] (float height, float side)
+    {
+        const float reach = juce::jmap (std::pow (height, 0.6f), 30.0f, 4.5f);
+        return foot.translated (side * reach, -27.0f * height);
+    };
+    juce::Path mountain;
+    mountain.startNewSubPath (slope (0.0f, -1.0f));
+    for (int i = 1; i <= 30; ++i) mountain.lineTo (slope ((float) i / 30.0f, -1.0f));
+    for (int i = 30; i >= 0; --i) mountain.lineTo (slope ((float) i / 30.0f, 1.0f));
+    mountain.closeSubPath();
+    g.setColour (colours::red);
+    g.fillPath (mountain);
+
+    juce::Path snow;
+    const auto top = foot.translated (0.0f, -28.0f);
+    const float edge[][2] = { { -20, 0 }, { 20, 0 }, { 13, 11 }, { 7, 9 }, { 4, 13 }, { 0, 9 }, { -4, 13 }, { -7, 9 }, { -13, 11 } };
+    snow.startNewSubPath (top.translated (edge[0][0], edge[0][1]));
+    for (const auto& e : edge) snow.lineTo (top.translated (e[0], e[1]));
+    snow.closeSubPath();
+    {
+        juce::Graphics::ScopedSaveState save (g);
+        g.reduceClipRegion (mountain);
+        g.setColour (colours::text);
+        g.fillPath (snow);
+    }
+    g.setColour (colours::text);
+    g.fillRoundedRectangle (juce::Rectangle<float> (68.0f, 1.8f).withCentre (foot.translated (0.0f, 3.6f)), 0.9f);
+    g.fillRoundedRectangle (juce::Rectangle<float> (34.0f, 1.8f).withCentre (foot.translated (0.0f, 8.0f)), 0.9f);
 }
 
 // The metalwork never changes, so it is drawn once, at twice the base size.
@@ -445,7 +469,7 @@ void FujiEditor::renderFace()
     constexpr int scale = 2;
     const int w = baseWidth * scale, h = faceHeight * scale;
 
-    // Brushed aluminium: every row gets its own slowly varying streaks.
+    // Brushed grain, laid over the front plate at low strength.
     juce::Image brushed (juce::Image::RGB, w, h, false);
     {
         juce::Random random (3776);
@@ -454,11 +478,10 @@ void FujiEditor::renderFace()
         {
             float streak = 0.0f;
             const float row = random.nextFloat() - 0.5f;
-            const float shade = juce::jmap ((float) y / (float) h, 0.06f, -0.14f);
             for (int x = 0; x < w; ++x)
             {
                 streak += (random.nextFloat() - 0.5f - streak) * 0.06f;
-                pixels.setPixelColour (x, y, colours::metal.withMultipliedBrightness (juce::jlimit (0.0f, 1.3f, 1.0f + shade + row * 0.05f + streak * 0.22f)));
+                pixels.setPixelColour (x, y, juce::Colour::greyLevel (juce::jlimit (0.0f, 1.0f, 0.5f + row * 0.35f + streak * 1.6f)));
             }
         }
     }
@@ -467,95 +490,81 @@ void FujiEditor::renderFace()
     juce::Graphics g (face);
     g.addTransform (juce::AffineTransform::scale ((float) scale));
 
-    // Aluminium chassis edge with an indigo anodised face set into it
-    const juce::Rectangle<float> body (0.0f, 0.0f, (float) baseWidth, (float) faceHeight);
-    const auto drawBrushed = [&]
-    {
-        g.drawImage (brushed, body, juce::RectanglePlacement::stretchToFit);
-    };
-    drawBrushed();
+    // Lid, seen from slightly above
+    juce::Path lid;
+    lid.startNewSubPath (168.0f, 0.0f);
+    lid.lineTo ((float) baseWidth - 168.0f, 0.0f);
+    lid.lineTo ((float) baseWidth - 74.0f, 92.0f);
+    lid.lineTo (74.0f, 92.0f);
+    lid.closeSubPath();
+    g.setGradientFill ({ juce::Colour (0xff1b1c1f), 0.0f, 0.0f, juce::Colour (0xff34363a), 0.0f, 92.0f, false });
+    g.fillPath (lid);
 
-    const auto panel = body.reduced (7.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.fillRoundedRectangle (panel.expanded (1.0f), 11.0f);
-    g.setGradientFill ({ colours::indigo, 0.0f, panel.getY(), colours::indigoLo, 0.0f, panel.getBottom(), false });
-    g.fillRoundedRectangle (panel, 10.0f);
+    // Chassis front and rack ears
+    const juce::Rectangle<float> chassis (20.0f, 92.0f, (float) baseWidth - 40.0f, 240.0f);
+    g.setGradientFill ({ colours::edge, chassis.getTopLeft(), juce::Colour (0xff1a1b1e), chassis.getBottomRight(), false });
+    g.fillRoundedRectangle (chassis, 3.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.10f));
+    g.fillRect (chassis.withHeight (1.0f));
+    for (float x : { 42.0f, (float) baseWidth - 42.0f })
+        for (float y : { 124.0f, 300.0f })
+        {
+            const auto slot = juce::Rectangle<float> (24.0f, 13.0f).withCentre ({ x, y });
+            g.setColour (colours::recess);
+            g.fillRoundedRectangle (slot, 6.5f);
+            g.setColour (juce::Colours::white.withAlpha (0.16f));
+            g.drawRoundedRectangle (slot, 6.5f, 1.0f);
+        }
+    for (float x : { 68.0f, (float) baseWidth - 69.0f })
+    {
+        g.setColour (juce::Colours::black.withAlpha (0.6f));
+        g.fillRect (x, chassis.getY(), 1.0f, chassis.getHeight());
+        g.setColour (juce::Colours::white.withAlpha (0.07f));
+        g.fillRect (x + 1.0f, chassis.getY(), 1.0f, chassis.getHeight());
+    }
+
+    // Front plate
+    const juce::Rectangle<float> plate (82.0f, 104.0f, (float) baseWidth - 164.0f, 216.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillRoundedRectangle (plate.expanded (1.5f), 11.0f);
+    g.setGradientFill ({ colours::panel, plate.getTopLeft(), colours::panelLow, plate.getBottomRight(), false });
+    g.fillRoundedRectangle (plate, 10.0f);
     {
         juce::Graphics::ScopedSaveState save (g);
         juce::Path clip;
-        clip.addRoundedRectangle (panel, 10.0f);
+        clip.addRoundedRectangle (plate, 10.0f);
         g.reduceClipRegion (clip);
         g.setOpacity (0.07f);
-        drawBrushed();
-        g.setOpacity (1.0f);
+        g.drawImage (brushed, plate, juce::RectanglePlacement::stretchToFit);
     }
+    g.setColour (juce::Colours::white.withAlpha (0.10f));
+    g.drawRoundedRectangle (plate.reduced (0.5f), 10.0f, 1.0f);
 
-    // Hex bolts in the corners
-    for (auto corner : { juce::Point<float> (28.0f, 28.0f), { baseWidth - 28.0f, 28.0f },
-                         { 28.0f, faceHeight - 28.0f }, { baseWidth - 28.0f, faceHeight - 28.0f } })
-    {
-        g.setGradientFill ({ colours::metal, corner.translated (0.0f, -7.0f), colours::metalLo.darker (0.4f), corner.translated (0.0f, 7.0f), false });
-        g.fillEllipse (juce::Rectangle<float> (15.0f, 15.0f).withCentre (corner));
-        juce::Path hex;
-        hex.addPolygon (corner, 6, 3.8f, 0.3f);
-        g.setColour (colours::recess);
-        g.fillPath (hex);
-    }
-
-    // The mountain, inlaid in bare metal
-    auto mountain = meter.outline();
-    mountain.applyTransform (juce::AffineTransform::translation (meter.getPosition().toFloat()));
-    g.setColour (juce::Colours::black.withAlpha (0.4f));
-    g.strokePath (mountain, juce::PathStrokeType (3.0f));
-    {
-        juce::Graphics::ScopedSaveState save (g);
-        g.reduceClipRegion (mountain);
-        g.setOpacity (1.0f);
-        drawBrushed();
-
-        // Snow line: the cap is polished brighter than the slopes
-        const float cx = (float) meter.getBounds().getCentreX(), top = (float) meter.getY() + 26.0f;
-        juce::Path snow;
-        snow.startNewSubPath (cx - 90.0f, top - 4.0f);
-        snow.lineTo (cx + 90.0f, top - 4.0f);
-        const float edge[][2] = { { 78, 54 }, { 40, 44 }, { 27, 62 }, { 14, 46 }, { 2, 66 }, { -12, 48 }, { -24, 60 }, { -38, 43 }, { -78, 54 } };
-        for (const auto& e : edge) snow.lineTo (cx + e[0], top + e[1]);
-        snow.closeSubPath();
-        g.setColour (juce::Colours::white.withAlpha (0.72f));
-        g.fillPath (snow);
-    }
-    g.setColour (juce::Colours::white.withAlpha (0.5f));
-    g.strokePath (mountain, juce::PathStrokeType (0.8f));
-
-    // Engraving
+    // Printing
     const auto centred = [&] (const juce::String& s, float cx, float y, float width, juce::Font font, juce::Colour c)
     {
         g.setFont (font);
         g.setColour (c);
         g.drawText (s, juce::Rectangle<float> (width, 40.0f).withCentre ({ cx, y }), juce::Justification::centred, false);
     };
-    const float cx = (float) meter.getBounds().getCentreX();
-    centred ("Fuji", cx, 163.0f, 160.0f, look.strong (46.0f), colours::ink);
-    centred ("24-bit multi-bit converter", cx, 199.0f, 240.0f, look.text (17.0f), colours::ink);
-    centred ("L", 322.0f, 206.0f, 20.0f, look.strong (16.0f), colours::quiet);
-    centred ("R", 658.0f, 206.0f, 20.0f, look.strong (16.0f), colours::quiet);
+    const float cx = (float) baseWidth * 0.5f;
+    drawEmblem (g, { cx, 178.0f });
+    centred ("Fuji", cx, 214.0f, 200.0f, look.strong (34.0f), colours::text);
+    centred ("Analogue to Digital Processor", cx, 243.0f, 280.0f, look.text (13.5f), colours::text);
+    centred ("Over", cx, 304.0f, 80.0f, look.text (12.5f), colours::text);
 
-    centred ("Clock", 112.0f, 45.0f, 120.0f, look.strong (18.0f), colours::text);
-    centred ("Sensitivity", 246.0f, 45.0f, 120.0f, look.strong (18.0f), colours::text);
-    centred ("Converter rate, kHz", 822.0f, 45.0f, 170.0f, look.strong (18.0f), colours::text);
+    centred ("Clock", 190.0f, 132.0f, 120.0f, look.strong (14.0f), colours::text);
+    centred ("Sensitivity", 356.0f, 132.0f, 120.0f, look.strong (14.0f), colours::text);
+    centred ("Sample rate, kHz", 963.0f, 132.0f, 170.0f, look.strong (14.0f), colours::text);
 }
 
 void FujiEditor::paintCanvas (juce::Graphics& g)
 {
     g.drawImage (face, juce::Rectangle<float> (0.0f, 0.0f, (float) baseWidth, (float) faceHeight), juce::RectanglePlacement::stretchToFit);
-
-    // Shadow the rack unit casts on the control tray
-    g.setGradientFill ({ juce::Colours::black.withAlpha (0.5f), 0.0f, (float) faceHeight,
-                         juce::Colours::transparentBlack, 0.0f, (float) faceHeight + 12.0f, false });
-    g.fillRect (0, faceHeight, baseWidth, 12);
+    FujiLook::drawLamp (g, overLampArea().toFloat().getCentre(), 4.5f, colours::lamp, overShown ? 1.0f : 0.0f);
 
     g.setColour (colours::quiet);
-    g.setFont (look.text (17.0f));
-    g.drawText ("Line-up", 262, 290, 56, 32, juce::Justification::centredRight, false);
-    g.drawText ("Depth", 448, 290, 48, 32, juce::Justification::centredRight, false);
+    g.setFont (look.text (13.0f));
+    g.drawText ("Line-up", 522, 370, 58, 32, juce::Justification::centredRight, false);
+    g.drawText ("Depth", 716, 370, 50, 32, juce::Justification::centredRight, false);
 }
