@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: macOS, flags: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"' }
+          - { os: macos-15-intel, name: macOS, flags: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"' }
           - { os: windows-latest, name: Windows, flags: '' }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
