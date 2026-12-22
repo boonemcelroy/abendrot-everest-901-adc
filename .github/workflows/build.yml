@@ -1,6 +1,7 @@
 name: Build
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,26 +13,71 @@ jobs:
         include:
           - { os: macos-latest, name: macOS, flags: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"' }
           - { os: windows-latest, name: Windows, flags: '' }
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.flags }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFUJI_HOST_TEST=ON ${{ matrix.flags }}
       - name: Build
         run: cmake --build build --config Release --parallel
-      - name: Measure
-        shell: bash
+      - name: Measure the converter model
         run: |
           python3 -m pip install --break-system-packages numpy || python -m pip install numpy
           BENCH=$(find build -type f \( -name fuji_bench -o -name fuji_bench.exe \) | head -1)
-          (python3 Tests/measure.py "$BENCH" || python Tests/measure.py "$BENCH")
-      - name: Package
-        shell: bash
+          PY=$(command -v python3 || command -v python)
+          "$PY" Tests/measure.py "$BENCH"
+      - name: Load the VST3 in a test host
         run: |
-          mkdir out
+          HOST=$(find build -type f \( -name fuji_host_test -o -name fuji_host_test.exe \) | head -1)
+          "$HOST" "$PWD/build/Fuji_artefacts/Release/VST3/Fuji.vst3"
+      - name: Check signatures and validate the Audio Unit
+        if: runner.os == 'macOS'
+        run: |
           cd build/Fuji_artefacts/Release
-          tar -cf "$GITHUB_WORKSPACE/out/Fuji-${{ matrix.name }}.tar" *
+          for p in VST3/Fuji.vst3 AU/Fuji.component Standalone/Fuji.app; do
+            codesign --force --deep --sign - "$p"
+            codesign --verify --deep --strict "$p"
+            lipo -archs "$p/Contents/MacOS/Fuji"
+          done
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R AU/Fuji.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Fuj1 Fuji
+      - name: Package
+        run: |
+          mkdir -p out/Fuji
+          R=build/Fuji_artefacts/Release
+          cp -R "$R/VST3/Fuji.vst3" out/Fuji/
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp -R "$R/AU/Fuji.component" "$R/Standalone/Fuji.app" out/Fuji/
+            cd out && ditto -c -k --keepParent Fuji Fuji-macOS.zip
+          else
+            cp "$R/Standalone/Fuji.exe" out/Fuji/
+            cd out && 7z a Fuji-Windows.zip Fuji
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Fuji-${{ matrix.name }}
-          path: out/
+          path: out/*.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish to this repository's Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/*.zip --target "$GITHUB_SHA" \
+            --title "Fuji 1.0.0, build ${{ github.run_number }}" --notes "macOS and Windows builds. See the README to install."
