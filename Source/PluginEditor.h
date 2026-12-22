@@ -117,7 +117,7 @@ private:
     void timerCallback() override;
     void paintCanvas (juce::Graphics&);
     void renderFace();
-    static void drawEmblem (juce::Graphics&, juce::Point<float> foot);
+    static void drawEmblem (juce::Graphics&, juce::Point<float> foot, float size);
     juce::Rectangle<int> overLampArea() const;
     void setupKnob (juce::Slider&, const juce::String& suffix);
 
@@ -128,7 +128,7 @@ private:
     Canvas canvas { *this };
     juce::Image face;
     LevelLamps meter;
-    LeverSwitch clockLever, sensitivityLever;
+    LeverSwitch clockLever;
     RateSelector rateSelector;
     juce::ToggleButton followButton { "Follow session" }, noiseButton { "Noise" }, bypassButton { "Bypass" };
     juce::Slider lineUpKnob, depthKnob;

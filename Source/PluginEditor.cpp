@@ -315,14 +315,12 @@ FujiEditor::FujiEditor (FujiProcessor& p)
     : AudioProcessorEditor (p), processor (p),
       meter (p, look),
       clockLever (*p.state.getParameter (ids::clock), { "Internal", "10 MHz ext" }, look),
-      sensitivityLever (*p.state.getParameter (ids::sensitivity), { "+16 dBu", "+18 dBu", "+20 dBu" }, look),
       rateSelector (look)
 {
     setLookAndFeel (&look);
     addAndMakeVisible (canvas);
 
     clockLever.setTooltip ("Clock reference: internal, or the external 10 MHz profile.");
-    sensitivityLever.setTooltip ("The analogue level that reaches 0 dBFS.");
 
     // Turning the selector by hand turns "Follow session" off.
     rateSelector.onValueChange = [this]
@@ -348,7 +346,7 @@ FujiEditor::FujiEditor (FujiProcessor& p)
     readout.setTooltip ("Highest level at the converter. Click to clear.");
     readout.addMouseListener (this, false);
 
-    for (auto* c : std::initializer_list<juce::Component*> { &meter, &clockLever, &sensitivityLever, &rateSelector, &followButton,
+    for (auto* c : std::initializer_list<juce::Component*> { &meter, &clockLever, &rateSelector, &followButton,
                                                              &noiseButton, &bypassButton, &lineUpKnob, &depthKnob, &readout })
         canvas.addAndMakeVisible (c);
 
@@ -411,8 +409,7 @@ void FujiEditor::resized()
     canvas.setBounds (0, 0, baseWidth, baseHeight);
     canvas.setTransform (juce::AffineTransform::scale ((float) getWidth() / (float) baseWidth));
 
-    clockLever.setBounds (136, 144, 156, 150);
-    sensitivityLever.setBounds (306, 144, 140, 150);
+    clockLever.setBounds (176, 144, 156, 150);
     rateSelector.setBounds (858, 132, 210, 180);
 
     meter.setBounds (36, 366, 240, 40);
@@ -426,11 +423,15 @@ void FujiEditor::resized()
     renderFace();
 }
 
-juce::Rectangle<int> FujiEditor::overLampArea() const { return { baseWidth / 2 - 16, 266, 32, 32 }; }
+juce::Rectangle<int> FujiEditor::overLampArea() const { return { baseWidth / 2 - 16, 194, 32, 32 }; }
 
-// Snow-capped Mount Fuji in red above two lines of water.
-void FujiEditor::drawEmblem (juce::Graphics& g, juce::Point<float> foot)
+// Snow-capped Mount Fuji in red above two lines of water. The peak is 27 * size above the foot.
+void FujiEditor::drawEmblem (juce::Graphics& g, juce::Point<float> position, float size)
 {
+    juce::Graphics::ScopedSaveState scaled (g);
+    g.addTransform (juce::AffineTransform::scale (size).translated (position));
+    const juce::Point<float> foot;
+
     const auto slope = [foot] (float height, float side)
     {
         const float reach = juce::jmap (std::pow (height, 0.6f), 30.0f, 4.5f);
@@ -548,13 +549,15 @@ void FujiEditor::renderFace()
         g.drawText (s, juce::Rectangle<float> (width, 40.0f).withCentre ({ cx, y }), juce::Justification::centred, false);
     };
     const float cx = (float) baseWidth * 0.5f;
-    drawEmblem (g, { cx, 178.0f });
-    centred ("Fuji", cx, 214.0f, 200.0f, look.strong (34.0f), colours::text);
-    centred ("Analogue to Digital Processor", cx, 243.0f, 280.0f, look.text (13.5f), colours::text);
-    centred ("Over", cx, 304.0f, 80.0f, look.text (12.5f), colours::text);
+    // The peak meets the lower edge of the Over lamp.
+    constexpr float emblemSize = 2.3f;
+    const float peak = (float) overLampArea().getCentreY() + 5.5f;
+    drawEmblem (g, { cx, peak + 27.0f * emblemSize }, emblemSize);
+    centred ("Fuji", cx, 142.0f, 200.0f, look.strong (34.0f), colours::text);
+    centred ("Analogue to Digital Processor", cx, 173.0f, 280.0f, look.text (13.5f), colours::text);
+    centred ("Over", cx + 32.0f, 210.0f, 60.0f, look.text (12.0f), colours::quiet);
 
-    centred ("Clock", 190.0f, 132.0f, 120.0f, look.strong (14.0f), colours::text);
-    centred ("Sensitivity", 356.0f, 132.0f, 120.0f, look.strong (14.0f), colours::text);
+    centred ("Clock", 240.0f, 132.0f, 120.0f, look.strong (14.0f), colours::text);
     centred ("Sample rate, kHz", 963.0f, 132.0f, 170.0f, look.strong (14.0f), colours::text);
 }
 

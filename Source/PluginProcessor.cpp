@@ -7,7 +7,6 @@ FujiProcessor::FujiProcessor()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       state (*this, nullptr, "Fuji", createLayout())
 {
-    sensitivity = state.getRawParameterValue (ids::sensitivity);
     clock       = state.getRawParameterValue (ids::clock);
     follow      = state.getRawParameterValue (ids::follow);
     rate        = state.getRawParameterValue (ids::rate);
@@ -22,8 +21,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout FujiProcessor::createLayout(
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout layout;
 
-    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { ids::sensitivity, 1 }, "Input sensitivity",
-                                                        StringArray { "+16 dBu", "+18 dBu", "+20 dBu" }, 1));
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { ids::clock, 1 }, "Clock",
                                                         StringArray { "Internal", "External 10 MHz" }, 0));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { ids::follow, 1 }, "Follow session rate", true));
@@ -65,7 +62,7 @@ fuji::Settings FujiProcessor::readSettings() const
 {
     fuji::Settings s;
     s.rateIndex = effectiveRateIndex();
-    s.sensitivityIndex = (int) sensitivity->load();
+    s.sensitivityIndex = 1;     // fixed at +18 dBu, so Line-up alone sets the drive
     s.externalClock = clock->load() > 0.5f;
     s.lineUpDbu = lineUp->load();
     s.depth = depth->load();

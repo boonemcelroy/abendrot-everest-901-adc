@@ -5,7 +5,6 @@
 
 namespace ids
 {
-    inline constexpr auto sensitivity = "sensitivity";
     inline constexpr auto clock       = "clock";
     inline constexpr auto follow      = "follow";
     inline constexpr auto rate        = "rate";
@@ -64,7 +63,6 @@ private:
 
     template <typename Sample> void run (juce::AudioBuffer<Sample>&, bool bypassed);
 
-    std::atomic<float>* sensitivity = nullptr;
     std::atomic<float>* clock = nullptr;
     std::atomic<float>* follow = nullptr;
     std::atomic<float>* rate = nullptr;

@@ -8,7 +8,7 @@ independent design with its own name and interface, and is not affiliated with A
 
 | Part | Source | In the plugin |
 |---|---|---|
-| Sensitivity: +16, +18, +20 dBu | Published (901X page) | Exact switch, 2 dB steps |
+| Sensitivity: +16, +18, +20 dBu | Published (901X page) | Fixed at +18 dBu. The model supports all three, the panel leaves the switch out |
 | Sample rates: 44.1 to 192 kHz, six steps | Published | Real resampling to and from each rate |
 | 24-bit fixed output | Published | Dithered 24-bit words |
 | Internal clock or external 10 MHz | Published | Switch between two jitter profiles |
@@ -28,12 +28,11 @@ Word clock outputs, AES/EBU and the power supply have no equivalent inside a DAW
 
 ## Controls
 
-- **Sensitivity**: the analogue level that reaches 0 dBFS. +16 is hottest.
 - **Clock**: internal, or the external 10 MHz profile.
 - **Converter rate / Follow session**: runs the converter at the session rate, or at any of the six.
   At a rate other than the session's, audio is converted there and brought back.
-- **Line-up**: the analogue level that 0 dBFS in the session stands for. At +18 dBu line-up and
-  +18 sensitivity, gain is unity.
+- **Line-up**: the analogue level that 0 dBFS in the session stands for. At +18 dBu, gain is
+  unity. Higher values drive the converter harder.
 - **Depth**: 1x is the calibrated model, which is close to transparent by design. Up to 100x
   exaggerates distortion, clock error, level error and crosstalk. The hardware has no such control.
 - **L and R lamps**: level at the converter, -48 to 0 dBFS. The Over lamp lights when a word clips.

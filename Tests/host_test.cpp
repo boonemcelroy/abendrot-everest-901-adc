@@ -86,17 +86,17 @@ int main (int argc, char** argv)
 
     // State round trip
     auto* depth = find (*plugin, "Depth");
-    auto* sens = find (*plugin, "Input sensitivity");
-    check (depth != nullptr && sens != nullptr, "parameters found");
-    depth->setValue (0.7f); sens->setValue (1.0f);
+    auto* clock = find (*plugin, "Clock");
+    check (depth != nullptr && clock != nullptr, "parameters found");
+    depth->setValue (0.7f); clock->setValue (1.0f);
     run (512, 4, 0.1f, 48000.0, finite);
     juce::MemoryBlock saved;
     plugin->getStateInformation (saved);
-    depth->setValue (0.0f); sens->setValue (0.0f);
+    depth->setValue (0.0f); clock->setValue (0.0f);
     run (512, 4, 0.1f, 48000.0, finite);
     plugin->setStateInformation (saved.getData(), (int) saved.getSize());
     run (512, 4, 0.1f, 48000.0, finite);
-    check (std::abs (depth->getValue() - 0.7f) < 0.01f && std::abs (sens->getValue() - 1.0f) < 0.01f, "state restored");
+    check (std::abs (depth->getValue() - 0.7f) < 0.01f && std::abs (clock->getValue() - 1.0f) < 0.01f, "state restored");
 
     std::cout << (failures == 0 ? "All host checks passed." : "Some host checks failed.") << std::endl;
     return failures == 0 ? 0 : 1;

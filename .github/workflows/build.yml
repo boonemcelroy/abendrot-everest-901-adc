@@ -80,4 +80,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "build-${{ github.run_number }}" out/*.zip --target "$GITHUB_SHA" \
-            --title "Fuji 1.0.0, build ${{ github.run_number }}" --notes "macOS and Windows builds. See the README to install."
+            --title "Fuji 1.1.0, build ${{ github.run_number }}" --notes "macOS and Windows builds. See the README to install."
