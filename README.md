@@ -36,6 +36,8 @@ Word clock outputs, AES/EBU and the power supply have no equivalent inside a DAW
   +18 sensitivity, gain is unity.
 - **Depth**: 1x is the calibrated model, which is close to transparent by design. Up to 100x
   exaggerates distortion, clock error, level error and crosstalk. The hardware has no such control.
+- **Mountain lamps**: level at the converter, -48 to 0 dBFS, left channel on the left slope and
+  right on the right. The summit lamp lights when a word clips. Click the peak reading to clear it.
 - **Noise floor**: turns modelled noise off. Dither stays on.
 
 ## Build
