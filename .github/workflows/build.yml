@@ -43,6 +43,7 @@ jobs:
             codesign --verify --deep --strict "$p"
             lipo -archs "$p/Contents/MacOS/Fuji"
           done
+          /usr/libexec/PlistBuddy -c "Print :AudioComponents:0:name" AU/Fuji.component/Contents/Info.plist | tee /dev/stderr | grep -qx "wavRely: Fuji"
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R AU/Fuji.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
@@ -80,4 +81,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "build-${{ github.run_number }}" out/*.zip --target "$GITHUB_SHA" \
-            --title "Fuji 1.1.0, build ${{ github.run_number }}" --notes "macOS and Windows builds. See the README to install."
+            --title "Fuji 1.1.1, build ${{ github.run_number }}" --notes "macOS and Windows builds. See the README to install."

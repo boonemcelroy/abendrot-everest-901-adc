@@ -27,6 +27,7 @@ int main (int argc, char** argv)
     format.findAllTypesForFile (found, argv[1]);
     check (found.size() == 1, "plugin found: " + (found.isEmpty() ? juce::String ("none") : found[0]->name));
     if (found.isEmpty()) return 1;
+    check (found[0]->manufacturerName == "wavRely", "developer name: " + found[0]->manufacturerName);
 
     juce::String error;
     auto plugin = format.createInstanceFromDescription (*found[0], 48000.0, 512, error);

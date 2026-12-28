@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Fuji VERSION 1.1.0 LANGUAGES C CXX)
+project(Fuji VERSION 1.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,7 +23,7 @@ else()
 endif()
 
 juce_add_plugin(Fuji
-    COMPANY_NAME "Fuji"
+    COMPANY_NAME "wavRely"
     BUNDLE_ID com.fuji.adc
     PLUGIN_MANUFACTURER_CODE Fuji
     PLUGIN_CODE Fuj1
