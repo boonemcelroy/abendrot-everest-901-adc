@@ -1,8 +1,15 @@
 # Fuji
 
-A plugin that models the signal path of a two-channel, multi-bit mastering A/D converter.
-The published functions of the Abendrot Everest 901X were the reference. Fuji is an
-independent design with its own name and interface, and is not affiliated with Abendrot.
+![Fuji faceplate](docs/faceplate.png)
+
+A mastering A/D converter plugin by wavRely, for macOS (AU, VST3) and Windows (VST3).
+It models the signal path of a two-channel, 24-bit, multi-bit converter.
+
+- **[Read the full manual](MANUAL.md)**
+- **[Download the latest build](../../releases/latest)**
+
+The published functions of the Abendrot Everest 901X were the reference. Fuji is an independent
+design with its own name and interface. It is not affiliated with or endorsed by Abendrot.
 
 ## What is published and what is estimated
 
@@ -28,16 +35,7 @@ Word clock outputs, AES/EBU and the power supply have no equivalent inside a DAW
 
 ## Controls
 
-- **Clock**: internal, or the external 10 MHz profile.
-- **Converter rate / Follow session**: runs the converter at the session rate, or at any of the six.
-  At a rate other than the session's, audio is converted there and brought back.
-- **Line-up**: the analogue level that 0 dBFS in the session stands for. At +18 dBu, gain is
-  unity. Higher values drive the converter harder.
-- **Depth**: 1x is the calibrated model, which is close to transparent by design. Up to 100x
-  exaggerates distortion, clock error, level error and crosstalk. The hardware has no such control.
-- **L and R lamps**: level at the converter, -48 to 0 dBFS. The Over lamp lights when a word clips.
-  Click the peak reading to clear it.
-- **Noise**: turns modelled noise off. Dither stays on.
+Every control is described in the [manual](MANUAL.md#4-front-panel).
 
 ## Build
 
@@ -64,5 +62,7 @@ Configure with `-DFUJI_HOST_TEST=ON` to also build a test that loads the VST3 as
 
 ## Licences
 
-JUCE is used under its own licence (AGPLv3 or commercial): check it before distributing builds.
-The lettering is an instance of Libre Baskerville, renamed Fuji Serif, under the SIL Open Font License, in `Assets/OFL.txt`.
+No licence has been chosen for Fuji's own code yet, so all rights are reserved for now.
+
+JUCE, which is downloaded at build time and included in the builds, is dual-licensed under AGPLv3 or the
+commercial JUCE licence. The lettering is an instance of Libre Baskerville, renamed Fuji Serif, under the SIL Open Font License, in `Assets/OFL.txt`.
